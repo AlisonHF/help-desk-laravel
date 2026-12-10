@@ -7,7 +7,7 @@
             <fieldset class="fieldset w-full">
                 <legend>Protocolo</legend>
                 <label class="input input-bordered w-full">
-                    <input id="protocolo" name="protocolo"/>
+                    <input id="protocolo" name="protocolo" value="{{ request('protocolo') ?? '' }}"/>
                 </label>
             </fieldset>
         </div>
@@ -15,7 +15,7 @@
             <fieldset class="fieldset">
                 <legend>Título do chamado</legend>
                 <label class="input input-bordered w-full">
-                    <input id="titulo" name="titulo"/>
+                    <input id="titulo" name="titulo" value="{{ request('titulo') ?? '' }}"/>
                 </label>
             </fieldset>
         </div>
@@ -75,7 +75,7 @@
             <fieldset class="fieldset">
                 <legend>Data inicial</legend>
                 <label class="input input-bordered w-full">
-                    <input type="date" id="data_in" name="data_in"/>
+                    <input type="date" id="data_in" name="data_in" value="{{ request('data_in') ?? '' }}"/>
                 </label>
             </fieldset>
         </div>
@@ -83,7 +83,7 @@
             <fieldset class="fieldset">
                 <legend>Data final</legend>
                 <label class="input input-bordered w-full">
-                    <input type="date" id="data_fin" name="data_fin"/>
+                    <input type="date" id="data_fin" name="data_fin" value="{{ request('data_fin') ?? '' }}"/>
                 </label>
             </fieldset>
         </div>
