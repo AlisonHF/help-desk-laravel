@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Ticket;
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
@@ -48,7 +49,7 @@ class NotificationController extends Controller
         return to_route('ticket.view', $ticket);
     }
 
-    public function list()
+    public function list(Request $request)
     {
         $breadcrumbs = [
             ['href' => route('home'), 'name' => 'Home'],
@@ -57,7 +58,34 @@ class NotificationController extends Controller
 
         $namePage = 'Notificações';
 
-        $notifications = auth()->user()->notifications()->orderBy('created_at', 'desc')->paginate(10);
+        $query = auth()->user()->notifications();
+
+        if ($request->filled('chamado')) {
+            $query->where('data->ticket_id', $request->input('chamado'));
+        }
+
+        if ($request->filled('mensagem')) {
+            $query->whereLike('data->message', "%{$request->input('mensagem')}%");
+        }
+
+        if ($request->filled('enviada_em')) {
+            $query->where('created_at', $request->input('enviada_em'));
+        }
+
+        if ($request->filled('status')) {
+            $status = $request->status;
+
+            switch($status) {
+                case 'lidas':
+                    $query->whereNotNull('read_at');
+                    break;
+                case 'nao_lidas':
+                    $query->whereNull('read_at');
+                    break;
+            }
+        }
+
+        $notifications = $query->orderBy('created_at', 'desc')->paginate(10);
 
         return view('notification.list', [
             'breadcrumbs' => $breadcrumbs,

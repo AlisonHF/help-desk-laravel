@@ -2,6 +2,60 @@
 
 @section('content')
 
+<div class="max-w-full mx-10 px-20 py-5 rounded-box border border-base-content/10">
+    <form class="grid grid-cols-4 md:grid-cols-4 gap-3" method="GET" action="{{ route('notification.list') }}">
+        <div class="col-span-1">
+            <fieldset class="fieldset">
+                <legend>N° Chamado</legend>
+                <label class="input input-bordered w-full">
+                    <input name="chamado" value="{{ request('chamado') ?? '' }}">
+                </label>
+            </fieldset>
+        </div>
+        <div class="col-span-2">
+            <fieldset class="fieldset">
+                <legend>Mensagem</legend>
+                <label class="input input-bordered w-full">
+                    <input name="mensagem" value="{{ request('mensagem') ?? '' }}">
+                </label>
+            </fieldset>
+        </div>
+        <div class="col-span-1">
+            <fieldset class="fieldset">
+                <legend>Enviada em</legend>
+                <label class="input input-bordered w-full">
+                    <input name="enviada_em" type="date" value="{{ request('enviada_em') ?? '' }}">
+                </label>
+            </fieldset>
+        </div>
+        <div class="col-span-1">
+            <fieldset class="fieldset">
+                <legend>Status</legend>
+                <label class="select select-bordered w-full">
+                    <select name="status">
+                        <option value="todas" @selected(request('status') == "todas")>Todas</option>
+                        <option value="lidas" @selected(request('status') == "lidas")>Lidas</option>
+                        <option value="nao_lidas" @selected(request('status') == "nao_lidas")>Não lidas</option>
+                    </select>
+                </label>
+            </fieldset>
+        </div>
+        <div class="col-span-3">
+            &nbsp
+        </div>
+        <div class="col-span-1">
+            <fieldset class="fieldset">
+                <legend>&nbsp</legend>
+                <button class="btn btn-outline btn-primary" type="submit">Pesquisar</button>
+            </fieldset>
+        </div>
+    </form>
+</div>
+
+<div class="flex w-full flex-col">
+    <div class="divider mx-10"></div>
+</div>
+
 @if(!empty($notifications))
 <div class="w-full">
     <div class="w-full flex justify-end">
