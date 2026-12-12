@@ -21,9 +21,7 @@
     --color-accent-dark: #00606A;
 }
 
-@media (width >= 1024px) {
-    .drawer-side {
-        top: 4rem;
-        height: calc(100dvh - 4rem);
-    }
+.drawer-side {
+    top: 4rem;
+    height: calc(100dvh - 4rem);
 }
