@@ -44,7 +44,7 @@ class TicketResolvedNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject("Chamado #{$this->ticket->id} foi finalizado.")
             ->greeting("Olá, {$notifiable->name}!")
-            ->line("{O seu chamado #{$this->ticket->id}: {$this->ticket->title} foi finalizado!")
+            ->line("O seu chamado #{$this->ticket->id}: {$this->ticket->title} foi finalizado!")
             ->action('Ver chamado', route('ticket.view', $this->ticket));
     }
 

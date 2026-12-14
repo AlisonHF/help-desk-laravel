@@ -10,6 +10,7 @@ use App\Events\TicketResolved;
 use App\Models\Category;
 use App\Models\Chat;
 use App\Models\Ticket;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -237,6 +238,7 @@ class TicketController extends Controller
         try {
             $ticket->update([
                 'status' => TicketStatus::Resolvido,
+                'completed_in' => Carbon::now()
             ]);
 
             TicketResolved::dispatch($ticket, auth()->user());

@@ -23,6 +23,7 @@ class Ticket extends Model
             'technician_id' => 'integer',
             'category_id' => 'integer',
             'status' => TicketStatus::class,
+            'completed_in' => 'datetime',
         ];
     }
 
