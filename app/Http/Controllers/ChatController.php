@@ -27,11 +27,11 @@ class ChatController extends Controller
                 'message' => $data['message'],
             ]);
 
-            TicketAnswered::dispatch($ticket, auth()->user());
-
             $ticket->assignTechnician($user);
-
+            
             $ticket->changeStatus($user);
+
+            TicketAnswered::dispatch($ticket, auth()->user());
 
             Log::info("Resposta $chat->id registrada para o ticket: #$ticket_id | criado pelo usuario: $user->id");
 

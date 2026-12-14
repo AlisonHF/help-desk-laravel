@@ -62,7 +62,7 @@ class Ticket extends Model
 
     public function assignTechnician(User $user)
     {
-        if ($this->technician_id) {
+        if ($this->technician_id || $this->user_id == $user->id) {
             return;
         }
 

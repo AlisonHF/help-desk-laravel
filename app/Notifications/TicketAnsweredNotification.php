@@ -5,12 +5,16 @@ namespace App\Notifications;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class TicketAnsweredNotification extends Notification
+class TicketAnsweredNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    public int $tries = 3;
+    public array $backoff = [10, 60];
 
     /**
      * Create a new notification instance.
@@ -29,7 +33,7 @@ class TicketAnsweredNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', 'mail'];
     }
 
     /**
@@ -38,9 +42,10 @@ class TicketAnsweredNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+            ->subject("Chamado #{$this->ticket->id} respondido")
+            ->greeting("Olá, {$notifiable->name}!")
+            ->line("{$this->actor->name} respondeu o seu chamado #{$this->ticket->id}: {$this->ticket->title}")
+            ->action('Ver chamado', route('ticket.view', $this->ticket));
     }
 
     /**
