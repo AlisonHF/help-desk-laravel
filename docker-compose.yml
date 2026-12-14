@@ -56,6 +56,13 @@ services:
     ports:
       - "127.0.0.1:${FORWARD_MAILPIT_UI_PORT:-8025}:8025"
       - "127.0.0.1:${FORWARD_MAILPIT_SMTP_PORT:-1025}:1025"
+    
+  scheduler:
+    <<: *php
+    container_name: helpdesk-scheduler
+    command: php artisan schedule:work
+    depends_on:
+      - app
 
 volumes:
   mysql_data:
