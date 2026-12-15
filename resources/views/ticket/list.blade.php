@@ -105,6 +105,12 @@
 
 @if(!$tickets->isEmpty())
     <div class="w-full">
+        <div class="w-full flex justify-end">
+            <a href="{{ route('ticket.new') }}" type="button" class="btn btn-primary btn-outline mx-10 mb-2">
+                <x-heroicon-s-plus class="size-4"/>Novo chamado
+            </a>
+        </div>
+
         <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100 hidden md:block mx-10">
             <table class="table">
                 <thead class="text-ink-muted">
