@@ -10,10 +10,17 @@ use Illuminate\Support\Facades\Log;
 
 class NotificationController extends Controller
 {
+    private $currentUser;
+
+    public function __construct()
+    {
+        $this->currentUser = auth()->user();
+    }
+
     public function read(string $id)
     {
         try {
-            $notification = auth()->user()->notifications()->findOrFail($id);
+            $notification = $this->currentUser->notifications()->findOrFail($id);
 
             $notification->markAsRead();
 
@@ -29,14 +36,14 @@ class NotificationController extends Controller
 
     public function readAll()
     {
-        auth()->user()->unreadNotifications->markAsRead();
+        $this->currentUser->unreadNotifications->markAsRead();
 
         return redirect()->back();
     }
 
     public function open(string $notification)
     {
-        $notification = auth()->user()->notifications()->findOrFail($notification);
+        $notification = $this->currentUser->notifications()->findOrFail($notification);
 
         $ticketId = $notification->data['ticket_id'];
 
@@ -58,7 +65,7 @@ class NotificationController extends Controller
 
         $namePage = 'Notificações';
 
-        $query = auth()->user()->notifications();
+        $query = $this->currentUser->notifications();
 
         if ($request->filled('chamado')) {
             $query->where('data->ticket_id', $request->input('chamado'));

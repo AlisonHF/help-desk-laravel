@@ -19,11 +19,10 @@ class ChatController extends Controller
 
         try {
             $user = auth()->user();
-            $ticket_id = $ticket->id;
 
             $chat = Chat::create([
                 'user_id' => $user->id,
-                'ticket_id' => $ticket_id,
+                'ticket_id' => $ticket->id,
                 'message' => $data['message'],
             ]);
 
@@ -33,7 +32,7 @@ class ChatController extends Controller
 
             TicketAnswered::dispatch($ticket, auth()->user());
 
-            Log::info("Resposta $chat->id registrada para o ticket: #$ticket_id | criado pelo usuario: $user->id");
+            Log::info("Resposta $chat->id registrada para o ticket: #$ticket->id | criado pelo usuario: $user->id");
 
             return redirect()->route('ticket.list')->with('success', 'Resposta cadastrada com sucesso!');
         } catch (Exception $e) {

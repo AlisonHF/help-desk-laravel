@@ -10,6 +10,7 @@ use App\Events\TicketResolved;
 use App\Models\Category;
 use App\Models\Chat;
 use App\Models\Ticket;
+use App\Models\User;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
@@ -18,11 +19,11 @@ use Illuminate\Support\Facades\Log;
 
 class TicketController extends Controller
 {
-    private int $user_id;
+    private User $currentUser;
 
     public function __construct()
     {
-        $this->user_id = auth()->id();
+        $this->currentUser = auth()->user();
     }
 
     public function new()
@@ -56,12 +57,12 @@ class TicketController extends Controller
         ]);
 
         try {
-            $data['user_id'] = $this->user_id;
+            $data['user_id'] = $this->currentUser->id;
 
             $ticket = Ticket::create($data);
-            TicketCreated::dispatch($ticket, auth()->user());
+            TicketCreated::dispatch($ticket, $this->currentUser);
 
-            Log::info("Ticket: $ticket->id | criado pelo usuario: $this->user_id");
+            Log::info("Ticket: $ticket->id | criado pelo usuario: $this->currentUser->id ");
 
             return redirect()->route('ticket.list')->with('success', 'Chamado cadastrado com sucesso!');
         } catch (Exception $e) {
@@ -84,7 +85,7 @@ class TicketController extends Controller
 
         $tickets = null;
 
-        $userPosition = auth()->user()->position;
+        $userPosition = $this->currentUser->position;
 
         $query = Ticket::query();
 
@@ -93,13 +94,13 @@ class TicketController extends Controller
                 break;
             case UserPositions::Tecnico:
                 $tickets = $query->where(function ($q) {
-                    $q->where('user_id', $this->user_id)
-                        ->orWhere('technician_id', $this->user_id)
+                    $q->where('user_id', $this->currentUser->id)
+                        ->orWhere('technician_id', $this->currentUser->id)
                         ->orWhere('status', TicketStatus::Aberto);
                 });
                 break;
             default:
-                $tickets = $query->where('user_id', $this->user_id);
+                $tickets = $query->where('user_id', $this->currentUser->id);
                 break;
         }
 
@@ -194,16 +195,17 @@ class TicketController extends Controller
 
     public function update(Request $request, Ticket $ticket)
     {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'min:5', 'max:255'],
+            'description' => ['required', 'string', 'min:5', 'max:255'],
+            'category_id' => ['required'],
+        ]);
+
         try {
-            $data = $request->validate([
-                'title' => ['required', 'string', 'min:5', 'max:255'],
-                'description' => ['required', 'string', 'min:5', 'max:255'],
-                'category_id' => ['required'],
-            ]);
 
             $ticket->update($data);
 
-            Log::info("Ticket: $ticket->id | atualizado por: $this->user_id");
+            Log::info("Ticket: $ticket->id | atualizado por: $this->currentUser->id");
 
             return redirect('ticket')->with('success', 'Chamado atualizado com sucesso!');
         } catch (Exception $e) {
@@ -222,7 +224,7 @@ class TicketController extends Controller
 
             $ticket->delete();
 
-            Log::info("Ticket: $id | deletado por: $this->user_id");
+            Log::info("Ticket: $id | deletado por: $this->currentUser->id");
 
             return redirect('ticket')->with('success', 'Chamado excluído com sucesso!');
         } catch (Exception $e) {
@@ -233,15 +235,35 @@ class TicketController extends Controller
         }
     }
 
-    public function resolveCall(Ticket $ticket)
+    public function resolveCall(Request $request, Ticket $ticket)
     {
+        $request->validate([
+            'resolve_text' => ['required', 'min:10', 'max:2000']
+        ]);
+
         try {
+            if (!$ticket->technician_id) {
+                if (!in_array($this->currentUser->position, UserPositions::technicianRoles())) {
+                    throw new Exception("Usuário sem permissão para resolver chamados.");
+                }
+
+                $ticket->update([
+                    'technician_id' => $this->currentUser->id
+                ]);
+            }
+
+            Chat::create([
+                'user_id' => $this->currentUser->id,
+                'ticket_id' => $ticket->id,
+                'message' => $request['resolve_text'],
+            ]);
+
             $ticket->update([
                 'status' => TicketStatus::Resolvido,
                 'completed_in' => Carbon::now()
             ]);
 
-            TicketResolved::dispatch($ticket, auth()->user());
+            TicketResolved::dispatch($ticket, $this->currentUser);
 
             return redirect('ticket')
                 ->with('success', 'O chamado foi resolvido com sucesso!');
@@ -249,7 +271,7 @@ class TicketController extends Controller
             Log::error($e->getCode().' | '.$e->getMessage());
 
             return redirect('ticket')
-                ->with('error', 'Não foi possível excluir o chamado, entre em contato com nosso suporte técnico!');
+                ->with('error', 'Não foi possível resolver o chamado, entre em contato com nosso suporte técnico!');
         }
     }
 }

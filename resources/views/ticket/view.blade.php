@@ -43,13 +43,13 @@
         <x-card-ticket-view tone="bg-base-200 border-base-content/10">
             <form
                 method="POST"
-                action="{{ route('chat.store', $ticket->id) }}"
+                action="{{ route('chat.store', $ticket) }}"
                 class=" w-full"
             >
                 @csrf
                 <fieldset class="fieldset w-full">
                     <legend class="fieldset-legend">Resposta</legend>
-                    <textarea name="message" class="textarea w-full" rows="5" maxlength="2000" placeholder="Resposta..."></textarea>
+                    <textarea name="message" class="textarea w-full" rows="5" maxlength="2000" placeholder="Resposta...">{{ old('message')}}</textarea>
                     @error('message')
                         <span class="text-error text-sm">{{ $message }}</span>
                     @enderror
@@ -74,9 +74,11 @@
 <x-modal 
     id="my_modal_1"
     title="Resolver chamado"
-    description="Tem certeza que deseja resolver o chamado?"
+    description="Escreva o texto de resolução da chamada"
     href="{{ route('ticket.resolve', $ticket) }}"
     confirm_button="Resolver"
+    textarea="resolve_text"
+    placeholder="Resolução..."
 >
 </x-modal>
 

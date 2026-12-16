@@ -44,7 +44,7 @@ class TicketCreatedNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject("Chamado #{$this->ticket->id} aberto pelo usuário {$this->actor->id}")
             ->greeting("Olá, {$notifiable->name}!")
-            ->line("O chamado#{$this->ticket->id}: {$this->ticket->title} foi aberto pelo usuário {$this->actor->id}!")
+            ->line("O chamado #{$this->ticket->id}: {$this->ticket->title} foi aberto pelo usuário {$this->actor->id}!")
             ->action('Ver chamado', route('ticket.view', $this->ticket));
     }
 
