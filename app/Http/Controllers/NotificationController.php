@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\LogHelper;
 use App\Models\Ticket;
+use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Log;
 
 class NotificationController extends Controller
 {
-    private $currentUser;
+    private User $currentUser;
 
     public function __construct()
     {
@@ -26,7 +27,7 @@ class NotificationController extends Controller
 
             return redirect()->back();
         } catch (Exception $e) {
-            Log::error($e->getCode().'|'.$e->getMessage(), [$e]);
+            LogHelper::logError($e);
 
             return redirect()
                 ->back()

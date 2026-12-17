@@ -7,6 +7,7 @@ use App\Enums\TicketStatusGroup;
 use App\Enums\UserPositions;
 use App\Events\TicketCreated;
 use App\Events\TicketResolved;
+use App\Helpers\LogHelper;
 use App\Models\Category;
 use App\Models\Chat;
 use App\Models\Ticket;
@@ -66,7 +67,7 @@ class TicketController extends Controller
 
             return redirect()->route('ticket.list')->with('success', 'Chamado cadastrado com sucesso!');
         } catch (Exception $e) {
-            Log::error($e->getCode().' | '.$e->getMessage());
+            LogHelper::logError($e);
 
             return redirect()->route('ticket.new')
                 ->with('error', 'Não foi possível criar o chamado, entre em contato com nosso suporte técnico!');
@@ -209,7 +210,7 @@ class TicketController extends Controller
 
             return redirect('ticket')->with('success', 'Chamado atualizado com sucesso!');
         } catch (Exception $e) {
-            Log::error($e->getCode().' | '.$e->getMessage());
+            LogHelper::logError($e);
 
             return redirect('ticket')
                 ->with('error', 'Não foi possível atualizar o chamado, entre em contato com nosso suporte técnico!');
@@ -228,7 +229,7 @@ class TicketController extends Controller
 
             return redirect('ticket')->with('success', 'Chamado excluído com sucesso!');
         } catch (Exception $e) {
-            Log::error($e->getCode().' | '.$e->getMessage());
+            LogHelper::logError($e);
 
             return redirect('ticket')
                 ->with('error', 'Não foi possível excluir o chamado, entre em contato com nosso suporte técnico!');
@@ -268,7 +269,7 @@ class TicketController extends Controller
             return redirect('ticket')
                 ->with('success', 'O chamado foi resolvido com sucesso!');
         } catch (Exception $e) {
-            Log::error($e->getCode().' | '.$e->getMessage());
+            LogHelper::logError($e);
 
             return redirect('ticket')
                 ->with('error', 'Não foi possível resolver o chamado, entre em contato com nosso suporte técnico!');

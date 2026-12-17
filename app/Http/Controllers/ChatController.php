@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\TicketAnswered;
+use App\Helpers\LogHelper;
 use App\Models\Chat;
 use App\Models\Ticket;
 use Exception;
@@ -36,7 +37,7 @@ class ChatController extends Controller
 
             return redirect()->route('ticket.list')->with('success', 'Resposta cadastrada com sucesso!');
         } catch (Exception $e) {
-            Log::error($e->getCode().' | '.$e->getMessage());
+            LogHelper::logError($e);
 
             return redirect()->route('ticket.list')
                 ->with('error', 'Não foi possível registrar a resposta, entre em contato com nosso suporte técnico!');
