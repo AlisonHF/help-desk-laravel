@@ -24,8 +24,6 @@ class NotificationController extends Controller
             $notification = $this->currentUser->notifications()->findOrFail($id);
 
             $notification->markAsRead();
-
-            return redirect()->back();
         } catch (Exception $e) {
             LogHelper::logError($e);
 
@@ -33,6 +31,8 @@ class NotificationController extends Controller
                 ->back()
                 ->with('error', 'Não foi possível marcar como lida sua notificação, entre em contato com o suporte técnico');
         }
+
+        return redirect()->back();
     }
 
     public function readAll()

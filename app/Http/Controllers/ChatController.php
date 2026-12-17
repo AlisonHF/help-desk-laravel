@@ -8,6 +8,7 @@ use App\Models\Chat;
 use App\Models\Ticket;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ChatController extends Controller
@@ -19,6 +20,8 @@ class ChatController extends Controller
         ]);
 
         try {
+            DB::beginTransaction();
+
             $user = auth()->user();
 
             $chat = Chat::create([
@@ -31,16 +34,18 @@ class ChatController extends Controller
             
             $ticket->changeStatus($user);
 
-            TicketAnswered::dispatch($ticket, auth()->user());
+            DB::commit();
 
             Log::info("Resposta $chat->id registrada para o ticket: #$ticket->id | criado pelo usuario: $user->id");
-
-            return redirect()->route('ticket.list')->with('success', 'Resposta cadastrada com sucesso!');
         } catch (Exception $e) {
             LogHelper::logError($e);
 
             return redirect()->route('ticket.list')
                 ->with('error', 'Não foi possível registrar a resposta, entre em contato com nosso suporte técnico!');
         }
+
+        TicketAnswered::dispatch($ticket, auth()->user());
+
+        return redirect()->route('ticket.list')->with('success', 'Resposta cadastrada com sucesso!');
     }
 }

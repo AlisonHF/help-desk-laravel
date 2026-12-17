@@ -15,6 +15,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
@@ -58,20 +59,27 @@ class TicketController extends Controller
         ]);
 
         try {
+            DB::beginTransaction();
+
             $data['user_id'] = $this->currentUser->id;
 
             $ticket = Ticket::create($data);
-            TicketCreated::dispatch($ticket, $this->currentUser);
+
+            DB::commit();
 
             Log::info("Ticket: $ticket->id | criado pelo usuario: $this->currentUser->id ");
-
-            return redirect()->route('ticket.list')->with('success', 'Chamado cadastrado com sucesso!');
         } catch (Exception $e) {
+            DB::rollBack();
+
             LogHelper::logError($e);
 
             return redirect()->route('ticket.new')
                 ->with('error', 'Não foi possível criar o chamado, entre em contato com nosso suporte técnico!');
         }
+
+        TicketCreated::dispatch($ticket, $this->currentUser);
+
+        return redirect()->route('ticket.list')->with('success', 'Chamado cadastrado com sucesso!');
 
     }
 
@@ -203,37 +211,47 @@ class TicketController extends Controller
         ]);
 
         try {
+            DB::beginTransaction();
 
             $ticket->update($data);
 
-            Log::info("Ticket: $ticket->id | atualizado por: $this->currentUser->id");
+            DB::commit();
 
-            return redirect('ticket')->with('success', 'Chamado atualizado com sucesso!');
+            Log::info("Ticket: $ticket->id | atualizado por: $this->currentUser->id");
         } catch (Exception $e) {
+            DB::rollBack();
+
             LogHelper::logError($e);
 
             return redirect('ticket')
                 ->with('error', 'Não foi possível atualizar o chamado, entre em contato com nosso suporte técnico!');
         }
 
+        return redirect('ticket')->with('success', 'Chamado atualizado com sucesso!');
     }
 
     public function delete(Ticket $ticket)
     {
         try {
+            DB::beginTransaction();
+
             $id = $ticket->id;
 
             $ticket->delete();
 
-            Log::info("Ticket: $id | deletado por: $this->currentUser->id");
+            DB::rollBack();
 
-            return redirect('ticket')->with('success', 'Chamado excluído com sucesso!');
+            Log::info("Ticket: $id | deletado por: $this->currentUser->id");
         } catch (Exception $e) {
+            DB::rollBack();
+
             LogHelper::logError($e);
 
             return redirect('ticket')
                 ->with('error', 'Não foi possível excluir o chamado, entre em contato com nosso suporte técnico!');
         }
+
+        return redirect('ticket')->with('success', 'Chamado excluído com sucesso!');
     }
 
     public function resolveCall(Request $request, Ticket $ticket)
@@ -243,6 +261,8 @@ class TicketController extends Controller
         ]);
 
         try {
+            DB::beginTransaction();
+
             if (!$ticket->technician_id) {
                 if (!in_array($this->currentUser->position, UserPositions::technicianRoles())) {
                     throw new Exception("Usuário sem permissão para resolver chamados.");
@@ -264,15 +284,19 @@ class TicketController extends Controller
                 'completed_in' => Carbon::now()
             ]);
 
-            TicketResolved::dispatch($ticket, $this->currentUser);
-
-            return redirect('ticket')
-                ->with('success', 'O chamado foi resolvido com sucesso!');
+            DB::commit();
         } catch (Exception $e) {
+            DB::rollBack();
+
             LogHelper::logError($e);
 
             return redirect('ticket')
                 ->with('error', 'Não foi possível resolver o chamado, entre em contato com nosso suporte técnico!');
         }
+
+        TicketResolved::dispatch($ticket, $this->currentUser);
+
+        return redirect('ticket')
+            ->with('success', 'O chamado foi resolvido com sucesso!');
     }
 }
