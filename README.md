@@ -1,97 +1,162 @@
 # 🎫 Help Desk
 
-Sistema de chamados de suporte técnico — abertura, acompanhamento e permissões por papel.
+Sistema de chamados de suporte técnico: abertura, conversa entre usuário e técnico, resolução, notificações e permissões por papel.
 
-![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![daisyUI](https://img.shields.io/badge/daisyUI-5-1AD1A5)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Status](https://img.shields.io/badge/status-concluído-2ea44f)
 
 ## Sobre
 
-Aplicação de abertura e gestão de chamados construída para aprender **Laravel na prática**. Trabalho profissionalmente com CodeIgniter 3, e este projeto é onde exploro o jeito Laravel de resolver os mesmos problemas do dia a dia: autenticação, autorização, ORM e organização de views. O escopo é enxuto de propósito — a ideia é fazer cada parte do jeito idiomático do framework, não empilhar features.
+Aplicação de abertura e gestão de chamados construída para aprender **Laravel na prática**. Trabalho profissionalmente com CodeIgniter 3, e este projeto foi onde explorei o jeito Laravel de resolver os mesmos problemas do dia a dia: autenticação, autorização, ORM, eventos, filas, e-mail e tarefas agendadas.
+
+O escopo foi enxuto de propósito: a ideia era fazer cada parte do jeito idiomático do framework, não empilhar features. O projeto está **concluído** nesse escopo.
+
+## Fluxo de um chamado
+
+```
+Aberto ──► Aguardando usuário ◄──► Em andamento ──► Resolvido ──► Finalizado
+  │        (técnico respondeu)    (usuário respondeu)  (técnico)    (automático, após 2 dias)
+  └─ primeira resposta de um técnico vincula o chamado a ele
+```
+
+1. O usuário abre o chamado com título, descrição e categoria. Todos os técnicos e admins são notificados.
+2. O primeiro técnico que responde fica **vinculado** ao chamado.
+3. A cada resposta o status alterna: resposta do técnico → *Aguardando usuário*; resposta do usuário → *Em andamento*. A outra parte é notificada.
+4. O técnico resolve o chamado com uma mensagem de resolução. O status vai para *Resolvido*, `completed_in` é preenchido e o usuário é notificado.
+5. Um comando agendado roda de hora em hora e move para *Finalizado* os chamados resolvidos há mais de 2 dias.
 
 ## Destaques técnicos
 
-- Autenticação com **Laravel Fortify** (registro, login e logout) e telas próprias em Blade
-- Autorização com **Gates** (`ticket-update`, `ticket-delete`, `is-technician`) aplicadas na rota via middleware `can:` e nas views via `@can`
-- **Enums nativos do PHP** (`TicketStatus`, `UserPositions`) com `label()` e cor de badge centralizados no próprio enum — a view nunca decide texto ou cor de status
-- Cast automático de enum no model e atributos **`#[Fillable]`** do Laravel 13 no lugar do array `$fillable`
-- Listagem filtrada por papel: admin vê tudo, técnico vê os chamados vinculados a ele, usuário só os próprios
-- Duas relações para a mesma tabela no `Ticket` — `user()` (solicitante) e `technician()` (atendente) — com FK explícita
-- Validação server-side com feedback por flash message e componente de **toast**
-- **Log de auditoria** em toda mutação: quem criou, atualizou ou excluiu cada chamado
-- Layout responsivo com drawer (daisyUI) e componentes Blade reutilizáveis (cards, toast, breadcrumb)
+- Autenticação com **Laravel Fortify** (registro, login, logout e redefinição de senha por e-mail) com telas próprias em Blade
+- Autorização com **Policies** (`TicketPolicy`) ligadas ao model pelo atributo `#[UsePolicy]`, com `before()` liberando o admin. As regras valem na rota (middleware `can:`), no controller (`Gate::authorize`) e nas views (`@can`)
+- **Enums nativos do PHP** (`TicketStatus`, `TicketStatusGroup`, `UserPositions`) com `label()` e cor de badge centralizados no enum. A view nunca decide texto ou cor de status
+- `TicketStatusGroup` agrupa status em *Ativos* e *Encerrados* para o filtro de situação da listagem
+- Atributos do Laravel 13 (`#[Fillable]`, `#[Hidden]`, `#[Scope]`, `#[Signature]`) no lugar de propriedades e prefixos mágicos
+- Regras de negócio no model: `Ticket::changeStatus()` e `Ticket::assignTechnician()`
+- **Eventos e listeners** (`TicketCreated`, `TicketAnswered`, `TicketResolved`) desacoplam a ação do controller do envio de notificações
+- **Notificações em fila** (`ShouldQueue`, com `tries` e `backoff`) pelos canais `database` e `mail`, com sino de notificações na navbar e tela de listagem com filtros
+- **Comando Artisan agendado** (`tickets:finalize-resolved`) executado pelo scheduler
+- **Transações** (`DB::beginTransaction` / `commit` / `rollBack`) em toda mutação de chamado e resposta
+- **Log de auditoria** em toda mutação (quem criou, atualizou, respondeu ou excluiu) e `LogHelper::logError()` para padronizar o log de exceções
+- Listagem com **filtros persistentes** na URL (protocolo, título, categoria, status, situação e período) e paginação com `withQueryString()`
+- Layout responsivo com drawer (daisyUI) e componentes Blade reutilizáveis (cards, modal, toast, breadcrumb, sino de notificações)
+- Ambiente completo em **Docker Compose**: app, fila, scheduler, MySQL e Mailpit
 
 ## Funcionalidades
 
 | Módulo | Recursos |
 |---|---|
-| Auth | Registro, login e logout via Fortify; novo usuário já nasce com papel "usuário" |
-| Chamados | Abertura com categoria, listagem por papel, edição e exclusão com permissão, status com badge |
-| Permissões | Três papéis (admin, técnico, usuário) controlados por Gates |
-| UI | Home com atalhos, breadcrumbs, toasts de sucesso/erro, listagem em tabela e cards responsivos |
+| Auth | Registro, login, logout e "esqueci minha senha" via Fortify. Novo usuário já nasce com papel "usuário" |
+| Chamados | Abertura com categoria, listagem por papel com filtros e paginação, visualização, edição, exclusão e resolução |
+| Conversa | Respostas entre usuário e técnico dentro do chamado, com troca automática de status |
+| Notificações | Sino com contador, marcar uma ou todas como lidas, abrir o chamado direto da notificação, listagem com filtros e envio por e-mail |
+| Automação | Finalização automática de chamados resolvidos há mais de 2 dias |
+| UI | Home com atalhos, breadcrumbs, toasts de sucesso/erro, tabela no desktop e cards no mobile |
 
 ## Papéis e permissões
 
-| Papel | Visualiza | Edita | Exclui |
-|---|---|---|---|
-| **Admin** | Todos os chamados | Qualquer chamado | Qualquer chamado |
-| **Técnico** | Em aberto + vinculados a ele | Vinculados a ele | — |
-| **Usuário** | Somente os próprios | Os próprios, enquanto em aberto | — |
+| Papel | Visualiza | Edita | Responde | Resolve | Exclui |
+|---|---|---|---|---|---|
+| **Admin** | Todos | Todos | Ativos: próprios, vinculados a ele ou sem técnico | Chamados ativos | Todos |
+| **Técnico** | Próprios, vinculados a ele e sem técnico | Os mesmos que visualiza | Ativos: próprios, vinculados a ele ou sem técnico | Chamados ativos | Próprios, enquanto abertos |
+| **Usuário** | Somente os próprios | Os próprios | Os próprios, enquanto ativos | — | Os próprios, enquanto abertos |
+
+*Ativo* = Aberto, Em andamento ou Aguardando usuário.
 
 ## Stack
 
-**Backend:** Laravel 13 (PHP 8.3), Fortify
+**Backend:** Laravel 13 (PHP 8.3+), Fortify, filas e scheduler do Laravel
 **Frontend:** Blade, Tailwind CSS 4, daisyUI 5, Alpine.js, Heroicons
 **Build e qualidade:** Vite 8, Pest, Pint
-**Banco:** MySQL 8.4 (serviço `mysql` do `docker-compose.yml`)
+**Infra:** Docker Compose com MySQL 8.4 e Mailpit (captura dos e-mails em ambiente local)
 
 ## Rodando o projeto
 
-Pré-requisitos: PHP 8.3+, Composer, Node 20+ e Docker (para o MySQL).
+Pré-requisitos: Docker e Node 20+ (para os assets).
 
 ```bash
 git clone https://github.com/AlisonHF/help-desk-laravel.git help-desk
 cd help-desk
 
-# Instala dependências, cria o .env, gera a key, migra e builda os assets
-composer run setup
+# Já vem configurado para o MySQL e o Mailpit do docker-compose.yml
+cp .env.example .env
 
-# Sobe servidor, fila e Vite de uma vez
-composer run dev
+# Imagem PHP e dependências
+docker compose build
+docker compose run --rm app composer install
+docker compose run --rm app php artisan key:generate
+
+# Sobe app, fila, scheduler, MySQL e Mailpit
+docker compose up -d
+
+# Cria as tabelas, as categorias e dados de exemplo
+docker compose exec app php artisan migrate --seed
+
+# Assets (no host)
+npm install
+npm run dev
 ```
 
-Pronto. Acesse: http://localhost:8000
+| Serviço | Endereço |
+|---|---|
+| Aplicação | http://localhost:8000 |
+| Mailpit (e-mails enviados) | http://localhost:8025 |
+| MySQL (no host) | `127.0.0.1:3307` |
 
-O banco é **MySQL 8.4**, que roda no serviço `mysql` do `docker-compose.yml` (banco e usuário `helpdesk`), e o `.env.example` já vem configurado para ele. Suba o banco com `docker compose up -d mysql` antes do `composer run setup`. Se o PHP rodar fora do Docker, copie o `.env.example` para `.env` antes do setup e troque para `DB_HOST=127.0.0.1` e `DB_PORT=3307`, a porta do MySQL no host.
+O seed cria um admin para testes: **usertest@gmail.com** / **password**. Os demais usuários se cadastram pela tela de registro com o papel "usuário".
 
-> Com **Laravel Herd**, a aplicação também responde em `http://help-desk.test` — nesse caso basta rodar `npm run dev` para os assets.
+> Sem Docker para o PHP: suba só `docker compose up -d mysql mailpit`, troque no `.env` para `DB_HOST=127.0.0.1`, `DB_PORT=3307` e `MAIL_HOST=127.0.0.1`, rode `composer run setup` e depois `composer run dev` (servidor, fila e Vite juntos). Nesse caso o scheduler precisa de `php artisan schedule:work` num terminal à parte.
+
+### Comandos úteis
+
+```bash
+# Finaliza na hora os chamados resolvidos há mais de N dias (padrão: 2)
+docker compose exec app php artisan tickets:finalize-resolved --days=2
+
+# Testes e formatação
+docker compose exec app php artisan test
+docker compose exec app ./vendor/bin/pint
+```
 
 ## Estrutura
 
 ```
 app/
-├── Actions/Fortify/    → customizações de cadastro e senha
-├── Enums/              → TicketStatus e UserPositions (label e cor num lugar só)
-├── Http/Controllers/   → Auth, Home e Ticket
-├── Models/             → User, Ticket e Category
-└── Providers/          → Gates de autorização + configuração do Fortify
+├── Actions/Fortify/     → cadastro, redefinição e atualização de senha
+├── Console/Commands/    → FinalizeResolvedTickets (agendado em routes/console.php)
+├── Enums/               → TicketStatus, TicketStatusGroup e UserPositions
+├── Events/              → TicketCreated, TicketAnswered e TicketResolved
+├── Helpers/             → LogHelper (log padronizado de exceções)
+├── Http/Controllers/    → Auth, Home, Ticket, Chat e Notification
+├── Listeners/           → disparam as notificações de cada evento
+├── Models/              → User, Ticket, Chat e Category
+├── Notifications/       → notificações em fila (database + mail)
+├── Policies/            → TicketPolicy
+└── View/Components/     → NotificationBell
 resources/views/
-├── Layouts/            → master com drawer e navbar
-├── components/         → card-auth, card-home, toast
-├── partials/           → cabeçalho de página com breadcrumb
-├── auth/               → login e registro
-└── ticket/             → listagem e formulário
+├── Layouts/             → master com drawer e navbar
+├── components/          → cards, modal, toast, logo e sino de notificações
+├── partials/            → cabeçalho de página com breadcrumb
+├── auth/                → login, registro e redefinição de senha
+├── home/                → página inicial com atalhos
+├── notification/        → listagem de notificações
+└── ticket/              → listagem, formulário e visualização com conversa
+docker/                  → Dockerfile da imagem PHP 8.4
 ```
 
-## Próximos passos
+## O que ficou de fora
 
-- [ ] Atribuição de técnico ao chamado
-- [ ] Transição de status (em andamento → finalizado) com registro de `completed_in`
-- [ ] Gestão de categorias
-- [ ] Testes de feature com Pest
+Itens que não entraram no escopo desta versão:
+
+- Gestão de categorias pela interface (hoje vêm da migration: Hardware, Software e Rede)
+- Gestão de papéis pela interface (promover usuário a técnico ou admin)
+- Fluxo de cancelamento (o status *Cancelado* existe no enum, mas nenhuma ação o aplica)
+- Testes de feature com Pest
 
 ---
 

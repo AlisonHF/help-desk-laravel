@@ -278,7 +278,7 @@ class TicketController extends Controller
                 ]);
             }
 
-            if (!($ticket->technician_id == $this->currentUser->id) || !($this->currentUser->position == UserPositions::Admin)) {
+            if ($ticket->technician_id != $this->currentUser->id && $this->currentUser->position != UserPositions::Admin) {
                 throw new Exception("O chamado está vinculado para outro técnico.");
             }
 
