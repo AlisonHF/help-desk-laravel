@@ -4,6 +4,7 @@
 <div class="w-full flex justify-center">
     <x-card-auth title="Recuperar senha">
         <form method="POST" action="{{ route('password.email') }}"  class="flex flex-col items-center w-full">
+            @csrf
             <fieldset class="fieldset w-full mb-3">
                 <legend class="fieldset-legend">Digite seu e-mail:</legend>
                 <label class="input input-bordered w-full">

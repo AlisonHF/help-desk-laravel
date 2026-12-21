@@ -54,7 +54,7 @@ class TicketController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'min:5', 'max:255'],
-            'description' => ['required', 'string', 'min:5', 'max:255'],
+            'description' => ['required', 'string', 'min:5', 'max:2000'],
             'category_id' => ['required'],
         ]);
 
@@ -67,7 +67,7 @@ class TicketController extends Controller
 
             DB::commit();
 
-            Log::info("Ticket: $ticket->id | criado pelo usuario: $this->currentUser->id ");
+            Log::info("Ticket: $ticket->id | criado pelo usuario: {$this->currentUser->id} ");
         } catch (Exception $e) {
             DB::rollBack();
 
@@ -206,7 +206,7 @@ class TicketController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'min:5', 'max:255'],
-            'description' => ['required', 'string', 'min:5', 'max:255'],
+            'description' => ['required', 'string', 'min:5', 'max:2000'],
             'category_id' => ['required'],
         ]);
 
@@ -217,7 +217,7 @@ class TicketController extends Controller
 
             DB::commit();
 
-            Log::info("Ticket: $ticket->id | atualizado por: $this->currentUser->id");
+            Log::info("Ticket: $ticket->id | atualizado por: {$this->currentUser->id}");
         } catch (Exception $e) {
             DB::rollBack();
 
@@ -239,13 +239,18 @@ class TicketController extends Controller
 
             $ticket->delete();
 
-            DB::rollBack();
+            DB::commit();
 
-            Log::info("Ticket: $id | deletado por: $this->currentUser->id");
+            Log::info("Ticket: $id | deletado por: {$this->currentUser->id}");
         } catch (Exception $e) {
             DB::rollBack();
 
             LogHelper::logError($e);
+
+            if ($e->getCode() == 23000) {
+                return redirect('ticket')
+                    ->with('error', 'Não foi possível excluir o chamado, existem mensagens atrelado a eles!');
+            }
 
             return redirect('ticket')
                 ->with('error', 'Não foi possível excluir o chamado, entre em contato com nosso suporte técnico!');
@@ -271,6 +276,10 @@ class TicketController extends Controller
                 $ticket->update([
                     'technician_id' => $this->currentUser->id
                 ]);
+            }
+
+            if (!($ticket->technician_id == $this->currentUser->id) || !($this->currentUser->position == UserPositions::Admin)) {
+                throw new Exception("O chamado está vinculado para outro técnico.");
             }
 
             Chat::create([

@@ -35,12 +35,14 @@
                             </div>
                             <div class="flex items-center justify-end ml-7">
                                 <form method="POST" action="{{ route('notification.open', $notification->id) }}">
+                                    @csrf
                                     @method('patch')
                                     <button type="submit" class="btn btn-ghost btn-md btn-circle" title="Ver chamado">
                                         <x-heroicon-o-arrow-right-circle class="size-6"></x-heroicon-o-arrow-right-circle>
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('notification.read', $notification->id) }}">
+                                    @csrf
                                     @method('patch')
                                     <button type="submit" class="btn btn-ghost btn-md btn-circle" title="Marcar como lida">
                                         <x-heroicon-o-check-circle class="size-6"></x-heroicon-o-check-circle>

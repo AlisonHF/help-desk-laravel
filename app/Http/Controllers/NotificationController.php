@@ -77,7 +77,7 @@ class NotificationController extends Controller
         }
 
         if ($request->filled('enviada_em')) {
-            $query->where('created_at', $request->input('enviada_em'));
+            $query->whereDate('created_at', $request->input('enviada_em'));
         }
 
         if ($request->filled('status')) {

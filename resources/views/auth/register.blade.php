@@ -8,7 +8,7 @@
             <fieldset class="fieldset w-full">
                 <legend class="fieldset-legend">Nome</legend>
                 <label class="input input-bordered w-full">
-                    <input name="name" type="text" maxlength="100" />
+                    <input name="name" type="text" maxlength="100" value="{{ old('name') }}"/>
                 </label>
                 @error('name')
                     <p class="text-error text-sm mt-1">{{ $message }}</p>
@@ -17,7 +17,7 @@
             <fieldset class="fieldset w-full">
                 <legend class="fieldset-legend">E-mail</legend>
                 <label class="input input-bordered w-full">
-                    <input name="email" type="email" maxlength="100" />
+                    <input name="email" type="email" maxlength="100" value="{{ old('email') }}"/>
                 </label>
                 @error('email')
                     <p class="text-error text-sm mt-1">{{ $message }}</p>
@@ -26,7 +26,7 @@
             <fieldset class="fieldset w-full">
                 <legend class="fieldset-legend">Senha</legend>
                 <label class="input input-bordered w-full">
-                    <input name="password" type="password" maxlength="32" />
+                    <input name="password" type="password" maxlength="32"/>
                 </label>
                 <small class="label text-ink-muted">A senha deve conter no minímo 8 caracteres</small>
                 @error('password')

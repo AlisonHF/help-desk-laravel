@@ -32,12 +32,16 @@ class ChatController extends Controller
 
             $ticket->assignTechnician($user);
             
-            $ticket->changeStatus($user);
+            if ($ticket->technician_id) {
+                $ticket->changeStatus($user);
+            }
 
             DB::commit();
 
             Log::info("Resposta $chat->id registrada para o ticket: #$ticket->id | criado pelo usuario: $user->id");
         } catch (Exception $e) {
+            DB::rollBack();
+
             LogHelper::logError($e);
 
             return redirect()->route('ticket.list')

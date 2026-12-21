@@ -42,9 +42,9 @@ class TicketCreatedNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("Chamado #{$this->ticket->id} aberto pelo usuário {$this->actor->id}")
+            ->subject("Chamado #{$this->ticket->id} aberto pelo usuário {$this->actor->name}")
             ->greeting("Olá, {$notifiable->name}!")
-            ->line("O chamado #{$this->ticket->id}: {$this->ticket->title} foi aberto pelo usuário {$this->actor->id}!")
+            ->line("O chamado #{$this->ticket->id}: {$this->ticket->title} foi aberto pelo usuário {$this->actor->name}!")
             ->action('Ver chamado', route('ticket.view', $this->ticket));
     }
 

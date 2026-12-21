@@ -57,7 +57,9 @@
 
                 <div class="mt-3 flex gap-3">
                     <button type="submit" class="btn btn-primary w-50 float-left">
-                        {{ $chats->isEmpty() && auth()->user()->position->value != 'usuario' ? 'Assumir chamado' : 'Responder' }}
+                        {{ $chats->isEmpty() && 
+                        auth()->user()->position->value != 'usuario' && 
+                        !($ticket->user_id == auth()->user()->id) ? 'Assumir chamado' : 'Responder' }}
                     </button>
                     @can('resolveCall', $ticket)
                         <button type="button" onclick="my_modal_1.showModal()" class="btn btn-outline btn-primary w-50 float-left">
