@@ -127,7 +127,7 @@
                 <tbody>
                     @foreach($tickets as $ticket)
                         <tr class="hover:bg-base-200 transition-colors">
-                            <th class="tabular-nums font-medium text-ink-muted">{{ $ticket->id }}</th>
+                            <td class="tabular-nums font-medium text-ink-muted">{{ $ticket->id }}</td>
                             <td class="sm:w-80 font-medium">{{ $ticket->title }}</td>
                             <td class="sm:w-40 text-ink-muted">{{ $ticket->category->description }}</td>
                             <td class="sm:w-50 min-w-40">

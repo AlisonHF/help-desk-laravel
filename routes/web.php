@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
@@ -41,6 +42,11 @@ Route::middleware(Authenticate::class)->group(function () {
     Route::patch('notification/{notification}', [NotificationController::class, 'open'])->name('notification.open');
     Route::get('notification/readAll', [NotificationController::class, 'readAll'])->name('notification.readall');
     Route::get('notification/', [NotificationController::class, 'list'])->name('notification.list');
+
+    Route::middleware('can:access-admin')->group(function () {
+        Route::get('admin/usermanager', [AdminController::class, 'userManager'])
+            ->name('admin.usermanager');
+    });
 });
 
 // Evita erros ao acessar a pagina sem token

@@ -130,7 +130,7 @@ class TicketController extends Controller
         if ($request->filled('situacao')) {
             $group = TicketStatusGroup::tryFrom($request->input('situacao'));
 
-            if (! empty($group)) {
+            if (!empty($group)) {
                 $query->whereIn('status', $group->statuses());
             }
         }

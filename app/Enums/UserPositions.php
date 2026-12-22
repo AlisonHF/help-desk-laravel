@@ -21,4 +21,13 @@ enum UserPositions: string
     {
         return [self::Admin, self::Tecnico];
     }
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::Usuario => 'badge-soft badge-neutral',
+            self::Tecnico => 'badge-soft badge-accent',
+            self::Admin => 'badge-soft badge-success',            
+        };
+    }
 }

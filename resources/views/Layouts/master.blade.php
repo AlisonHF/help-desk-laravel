@@ -111,6 +111,21 @@
                             <span class="is-drawer-close:hidden">Histórico de chamados</span>
                         </a>
                     </li>
+
+                    @if(auth()->user()->position->value == 'admin')
+                        <li>
+                            <a
+                                href="#"
+                                @class(['menu-active'=> request()->routeIs('')])
+                                class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                                data-tip="Gerenciar usuários"
+                                title="Gerenciar usuários"
+                            >
+                                <x-heroicon-o-users class="my-1.5 inline-block size-5 shrink-0" />
+                                <span class="is-drawer-close:hidden">Gerenciar usuários</span>
+                            </a>
+                        </li>
+                    @endif
                 </ul>
             </div>
         </div>
