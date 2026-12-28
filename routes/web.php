@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\UserController;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Support\Facades\Route;
 
@@ -44,8 +44,15 @@ Route::middleware(Authenticate::class)->group(function () {
     Route::get('notification/', [NotificationController::class, 'list'])->name('notification.list');
 
     Route::middleware('can:access-admin')->group(function () {
-        Route::get('admin/usermanager', [AdminController::class, 'userManager'])
-            ->name('admin.usermanager');
+        Route::get('user/', [UserController::class, 'list'])->name('user.list');
+        Route::get('user/view/{user}', [UserController::class, 'view'])->name('user.view');
+        Route::get('user/new', [UserController::class, 'new'])->name('user.new');
+        Route::post('user/store', [UserController::class, 'store'])->name('user.store');
+        Route::get('user/edit/{user}', [UserController::class, 'edit'])->name('user.edit');
+        Route::patch('user/update/{user}', [UserController::class, 'update'])->name('user.update');
+        Route::delete('user/delete/{user}', [UserController::class, 'delete'])
+            ->middleware('can:delete,user')
+            ->name('user.delete');
     });
 });
 

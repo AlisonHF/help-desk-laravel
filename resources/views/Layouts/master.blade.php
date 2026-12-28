@@ -115,8 +115,8 @@
                     @if(auth()->user()->position->value == 'admin')
                         <li>
                             <a
-                                href="#"
-                                @class(['menu-active'=> request()->routeIs('')])
+                                href="{{ route('user.list') }}"
+                                @class(['menu-active'=> request()->routeIs('user.*')])
                                 class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                                 data-tip="Gerenciar usuários"
                                 title="Gerenciar usuários"

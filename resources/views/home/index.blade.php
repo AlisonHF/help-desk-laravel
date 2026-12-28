@@ -43,7 +43,7 @@
             icon-class="bg-info/20 text-info-dark"
             title="Gerenciar usuários"
             description="Crie ou edite usuários"
-            :href="route('admin.usermanager')"
+            :href="route('user.list')"
         />
     </div>
 @endcan

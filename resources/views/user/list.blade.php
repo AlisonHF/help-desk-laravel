@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="max-w-full mx-10 px-20 py-5 rounded-box border border-base-content/10">
-    <form class="grid grid-cols-4 md:grid-cols-4 gap-3" method="GET" action="{{ route('admin.usermanager') }}">
+    <form class="grid grid-cols-4 md:grid-cols-4 gap-3" method="GET" action="{{ route('user.list') }}">
         @csrf
         <div class="col-span-3 md:col-span-1">
             <fieldset class="fieldset w-full">
@@ -39,7 +39,7 @@
                                 value="{{ $position->value }}"
                                 @selected(request('cargo') == $position->value)
                             >
-                                {{ $position->name }}
+                                {{ $position->label() }}
                             </option>
                         @endforeach
                     </select>
@@ -81,8 +81,8 @@
 @if(!$users->isEmpty())
     <div class="w-full">
         <div class="w-full flex justify-end">
-            <a href="#" type="button" class="btn btn-primary btn-outline mx-10 mb-2">
-                <x-heroicon-s-user class="size-4"/>Novo usuario
+            <a href="{{ route('user.new') }}" type="button" class="btn btn-primary btn-outline mx-10 mb-2">
+                <x-heroicon-s-user class="size-4"/>Novo usuário
             </a>
         </div>
 
@@ -110,18 +110,22 @@
                                 </span>
                             </td>
                             <td class="text-ink-muted tabular-nums">{{ $user->created_at->format('d/m/Y H:i') }}</td>                            
-                            <td class="flex flex-row gap-1 h-20 items-center">                             
-                                <a href="#" title="Visualizar"
+                            <td class="flex flex-row gap-1 h-20 items-center">
+                                <a href="{{ route('user.view', $user->id) }}" title="Visualizar"
                                     class="text-ink-faint hover:text-primary transition-colors">
                                     <x-heroicon-o-eye class="size-5" />
-                                </a>                                                               
-                                <a href="#" title="Editar"
+                                </a>
+
+                                <a href="{{ route('user.edit', $user->id) }}" title="Editar"
                                     class="text-ink-faint hover:text-primary transition-colors">
                                     <x-heroicon-o-pencil-square class="size-5" />
-                                </a>                                                            
-                                <button class="hover:cursor-pointer text-ink-faint hover:text-error transition-colors" type="button" onclick="my_modal_{{ $user->id }}.showModal()" title="Excluir">
-                                    <x-heroicon-o-trash class="size-5"/>
-                                </button>
+                                </a>
+
+                                @can('delete', $user)
+                                    <button class="hover:cursor-pointer text-ink-faint hover:text-error transition-colors" type="button" onclick="my_modal_{{ $user->id }}.showModal()" title="Excluir">
+                                        <x-heroicon-o-trash class="size-5"/>
+                                    </button>
+                                @endcan
                             </td>
                         </tr>
                     @endforeach
@@ -148,18 +152,20 @@
                     <div class="flex items-center justify-between gap-2 border-t border-base-content/10 pt-2 mt-1">
 
                         <div class="flex gap-2 shrink-0">
-                            <a href="#" class="flex hover:underline text-ink-muted">
+                            <a href="{{ route('user.view', $user->id) }}" class="flex hover:underline text-ink-muted">
                                 <x-heroicon-o-eye class="size-4" />Visualizar
                             </a>
 
-                            <a href="#" title="Editar" class="flex hover:underline text-ink-muted">
+                            <a href="{{ route('user.edit', $user->id) }}" title="Editar" class="flex hover:underline text-ink-muted">
                                 <x-heroicon-o-pencil-square class="size-4" />Editar
                             </a>
 
-                            <button class="flex hover:cursor-pointer text-error hover:underline"
-                            type="button" onclick="my_modal_{{ $user->id }}.showModal()" title="Excluir">
-                                <x-heroicon-o-trash class="size-4"/>Excluir
-                            </button>
+                            @can('delete', $user)
+                                <button class="flex hover:cursor-pointer text-error hover:underline"
+                                type="button" onclick="my_modal_{{ $user->id }}.showModal()" title="Excluir">
+                                    <x-heroicon-o-trash class="size-4"/>Excluir
+                                </button>
+                            @endcan
                         </div>
                     </div>
                 </div>
@@ -177,9 +183,9 @@
 @foreach($users as $user)
     <x-modal
         id="my_modal_{{ $user->id }}"
-        title="Excluir chamado"
-        description="Tem certeza que deseja excluir o chamado?"
-        href="#"
+        title="Excluir usuário"
+        description="Tem certeza que deseja excluir o usuário?"
+        href="{{ route('user.delete', $user) }}"
         confirm_button="Deletar"
         :delete="true"
     ></x-modal>
