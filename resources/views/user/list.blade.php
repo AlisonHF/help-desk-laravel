@@ -3,7 +3,6 @@
 @section('content')
 <div class="max-w-full mx-10 px-20 py-5 rounded-box border border-base-content/10">
     <form class="grid grid-cols-4 md:grid-cols-4 gap-3" method="GET" action="{{ route('user.list') }}">
-        @csrf
         <div class="col-span-3 md:col-span-1">
             <fieldset class="fieldset w-full">
                 <legend>Código</legend>

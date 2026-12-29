@@ -9,7 +9,6 @@ class UserPolicy
 {
     /**
      * Determine whether the user can delete the model.
-     * O admin não pode excluir o próprio usuário
      */
     public function delete(User $user, User $model): bool
     {

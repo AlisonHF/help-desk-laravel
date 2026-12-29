@@ -113,6 +113,12 @@
                     </li>
 
                     @if(auth()->user()->position->value == 'admin')
+                        <li class="menu-title px-2 py-0 is-drawer-close:px-1">
+                            <div class="divider my-1 text-xs text-ink-muted is-drawer-close:gap-0">
+                                <span class="is-drawer-close:hidden">Administrador</span>
+                            </div>
+                        </li>
+
                         <li>
                             <a
                                 href="{{ route('user.list') }}"
@@ -123,6 +129,19 @@
                             >
                                 <x-heroicon-o-users class="my-1.5 inline-block size-5 shrink-0" />
                                 <span class="is-drawer-close:hidden">Gerenciar usuários</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a
+                                href="{{ route('category.list') }}"
+                                @class(['menu-active'=> request()->routeIs('category.*')])
+                                class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                                data-tip="Gerenciar categorias"
+                                title="Gerenciar categorias"
+                            >
+                                <x-heroicon-o-tag class="my-1.5 inline-block size-5 shrink-0" />
+                                <span class="is-drawer-close:hidden">Gerenciar categorias</span>
                             </a>
                         </li>
                     @endif

@@ -170,13 +170,11 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
             'position' => ['required', Rule::enum(UserPositions::class)],
-            // Senha em branco mantém a atual
             'password' => $request->anyFilled(['password', 'password_confirmation'])
                 ? $this->passwordRules()
                 : ['exclude'],
         ]);
 
-        // Evita que o admin perca o próprio acesso
         if ($user->id == $this->currentUser->id && $data['position'] != $user->position->value) {
             return redirect()->route('user.edit', $user)
                 ->with('error', 'Não é possível alterar o seu próprio cargo!');

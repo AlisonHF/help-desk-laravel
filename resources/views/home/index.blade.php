@@ -40,10 +40,18 @@
     <div class="grid grid-flow-col grid-rows-1 grid-cols-3 gap-5 mx-5">
         <x-card-home
             icon="heroicon-o-user"
-            icon-class="bg-info/20 text-info-dark"
+            icon-class="bg-info/15 text-info-dark"
             title="Gerenciar usuários"
             description="Crie ou edite usuários"
             :href="route('user.list')"
+        />
+
+        <x-card-home
+            icon="heroicon-o-tag"
+            icon-class="bg-warning/15 text-warning-dark"
+            title="Gerenciar categorias"
+            description="Crie ou edite categorias"
+            :href="route('category.list')"
         />
     </div>
 @endcan

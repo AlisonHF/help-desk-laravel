@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
@@ -53,6 +54,14 @@ Route::middleware(Authenticate::class)->group(function () {
         Route::delete('user/delete/{user}', [UserController::class, 'delete'])
             ->middleware('can:delete,user')
             ->name('user.delete');
+
+        Route::get('category/', [CategoryController::class, 'list'])->name('category.list');
+        Route::get('category/view/{category}', [CategoryController::class, 'view'])->name('category.view');
+        Route::get('category/new', [CategoryController::class, 'new'])->name('category.new');
+        Route::post('category/store', [CategoryController::class, 'store'])->name('category.store');
+        Route::get('category/edit/{category}', [CategoryController::class, 'edit'])->name('category.edit');
+        Route::patch('category/update/{category}', [CategoryController::class, 'update'])->name('category.update');
+        Route::delete('category/delete/{category}', [CategoryController::class, 'delete'])->name('category.delete');
     });
 });
 
